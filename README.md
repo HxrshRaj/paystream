@@ -1,19 +1,18 @@
 # 📞 Paystream — Telecom Event Processing Engine
 
-> A high-throughput, event-driven backend system designed to simulate real-world telecom workflows including call routing, failures, retries, and observability at scale.
+> Production-style distributed system simulating real-world telecom call workflows with retries, failure handling, and observability.
 
 ---
 
-##  Problem
+## 🚀 Why This Exists
 
-Modern communication systems (calls, WhatsApp, CRM workflows) must handle:
+Telecom + AI systems (like Superfone) must handle:
 
-* Millions of concurrent events
+* Millions of concurrent call events
 * Unpredictable failures (call drops, network issues)
-* Real-time processing with strict consistency
-* Low latency under heavy load
+* Real-time processing with reliability guarantees
 
-Traditional synchronous architectures fail under these conditions.
+This project simulates that **backend reality**, not just happy-path APIs.
 
 ---
 
@@ -23,91 +22,69 @@ Traditional synchronous architectures fail under these conditions.
 graph TD
 Client --> API[Node.js API Layer]
 API --> KafkaProducer
-KafkaProducer --> KafkaTopic[(Kafka Topic: call-events)]
-KafkaTopic --> Consumer[Event Consumer Service]
-Consumer --> Postgres[(Postgres DB)]
+KafkaProducer --> Kafka[(Kafka Topic: call-events)]
+Kafka --> Consumer[Consumer Service]
+Consumer --> Postgres[(DB Layer)]
 Consumer --> DLQ[(Dead Letter Queue)]
-Consumer --> Metrics[Observability Logs]
+Consumer --> Logs[Observability]
 ```
 
 ---
 
-## ⚙️ Tech Stack
+## 🔥 Core Capabilities
 
-* Node.js + Express (high concurrency API)
-* Apache Kafka (event streaming)
-* PostgreSQL (ACID-compliant storage)
-* Docker Compose (local infra simulation)
+### ✅ Event-Driven Call Lifecycle
 
----
+Simulates:
 
-## 🔥 Core Features
-
-### ✅ Event-Driven Call Workflow
-
-Simulates telecom lifecycle:
-
-* `CALL_STARTED`
-* `CALL_IN_PROGRESS`
-* `CALL_COMPLETED`
-* `CALL_FAILED`
+* CALL_STARTED
+* CALL_IN_PROGRESS
+* CALL_ENDED
+* CALL_FAILED
 
 ---
 
-### ✅ Failure Handling & Retry Logic
+### ✅ Failure Handling (Production Reality)
 
-* Automatic retry (3 attempts)
-* Failed events routed to **Dead Letter Queue (DLQ)**
-* Ensures no event is silently lost
-
----
-
-### ✅ ACID Compliance Layer
-
-* Transactions simulated at consumer level
-* Ensures consistency even during retries/failures
+* Retries up to 3 times
+* Failed events moved to **Dead Letter Queue (DLQ)**
+* Ensures no silent data loss
 
 ---
 
-### ✅ Observability (Critical for Debugging)
+### ✅ Observability (Critical in Telecom)
 
-Structured logs track:
+Every request logs:
 
-* Latency per request
-* Event success/failure
-* Retry attempts
-* Processing bottlenecks
-
-Example log:
+* Request ID
+* Latency
+* Status
+* Retry count
 
 ```json
 {
+  "requestId": "abc123",
   "event": "call_processed",
-  "status": "success",
-  "latency_ms": 132,
-  "retry_count": 1
+  "latency_ms": 142,
+  "status": "success"
 }
 ```
 
 ---
 
-## 📊 API Endpoints
+### ✅ High Concurrency Design
 
-### Start Call
+* Async Node.js APIs
+* Kafka decouples ingestion from processing
+* Stateless services for scaling
+
+---
+
+## 📊 API
 
 ```http
 POST /call/start
-```
-
-### End Call
-
-```http
 POST /call/end
-```
-
-### Simulate Failure
-
-```http
 POST /call/failure
 ```
 
@@ -115,49 +92,42 @@ POST /call/failure
 
 ## ⚖️ Design Decisions
 
-| Decision           | Reason                               |
-| ------------------ | ------------------------------------ |
-| Kafka              | Decouples ingestion from processing  |
-| Async I/O          | Handles high concurrency efficiently |
-| DLQ                | Prevents data loss                   |
-| Structured Logging | Enables production debugging         |
+| Decision        | Reason                               |
+| --------------- | ------------------------------------ |
+| Kafka           | Handles high throughput + decoupling |
+| DLQ             | Prevents data loss                   |
+| Async APIs      | Efficient under heavy load           |
+| Structured logs | Debugging in production              |
 
 ---
 
-## 🚧 Failure Scenarios Considered
+## 🚧 What Breaks in Production?
 
-* Consumer crash mid-processing
-* Kafka lag spikes
-* DB transaction failure
+* Consumer crashes mid-processing
 * Duplicate event delivery
+* Kafka lag spikes
+* DB write failures
+
+This system is designed keeping these realities in mind.
 
 ---
 
 ## 📈 Scaling Strategy
 
-* Horizontal scaling of Kafka consumers
-* Partition-based parallelism
-* Stateless API layer for autoscaling
+* Scale Kafka consumers horizontally
+* Partition-based parallel processing
+* Stateless API autoscaling
 
 ---
 
 ## 🌍 Real-World Mapping
 
-This system simulates how telecom providers process:
+This mirrors how:
 
-* Incoming calls → event stream
-* AI agent / CRM processing
-* Retry on failures
-* Observability for debugging call issues
-
----
-
-##  Future Improvements
-
-* Circuit breakers for DB failures
-* Rate limiting for burst traffic
-* Distributed tracing (OpenTelemetry)
-* Multi-region Kafka clusters
+* Telecom calls → events
+* AI agents process calls
+* Failures retried
+* Logs used to debug issues
 
 ---
 
